@@ -12,7 +12,7 @@ public class OpenApiConfig {
     public OpenAPI weatherBotOpenAPI() {
         return new OpenAPI().info(new Info()
                 .title("Weather Bot API")
-                .description("Previsão do tempo de qualquer cidade do mundo, "
+                .description("Previsão do tempo de cidades do Brasil, "
                         + "com dados da Open-Meteo.")
                 .version("1.0.0"));
     }

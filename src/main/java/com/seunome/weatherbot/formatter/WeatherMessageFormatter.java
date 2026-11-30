@@ -16,7 +16,7 @@ public class WeatherMessageFormatter {
 
     public static final String WELCOME = """
             Olá! 🌤️ Sou seu assistente meteorológico!
-            Posso consultar a temperatura atual e a previsão do tempo de qualquer cidade do mundo.
+            Posso consultar a temperatura atual e a previsão do tempo de qualquer cidade do Brasil.
             📍 Qual cidade você deseja consultar?""";
 
     public String formatWeather(WeatherResponse weather) {
@@ -61,8 +61,9 @@ public class WeatherMessageFormatter {
     }
 
     public String formatNotFound(String query) {
-        return "😕 Não encontrei nenhuma cidade com o nome \"" + query
-                + "\". Verifique a grafia e tente novamente.";
+        return "😕 Não encontrei nenhuma cidade brasileira com o nome \"" + query
+                + "\". Lembre que este bot atende apenas cidades do Brasil. "
+                + "Verifique a grafia e tente novamente.";
     }
 
     // ---------- auxiliares ----------

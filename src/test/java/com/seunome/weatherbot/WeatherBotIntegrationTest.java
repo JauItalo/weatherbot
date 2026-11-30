@@ -68,16 +68,16 @@ class WeatherBotIntegrationTest {
 
     @Test
     void deveRetornarPrevisaoCompletaParaCidadeUnica() {
-        stubGeocoding("Lisboa", """
-                {"results":[{"id":1,"name":"Lisboa","latitude":38.71,"longitude":-9.13,
-                 "country_code":"PT","country":"Portugal","admin1":"Lisboa",
-                 "timezone":"Europe/Lisbon","population":500000}]}""");
+        stubGeocoding("Recife", """
+                {"results":[{"id":1,"name":"Recife","latitude":-8.05,"longitude":-34.88,
+                 "country_code":"BR","country":"Brasil","admin1":"Pernambuco",
+                 "timezone":"America/Recife","population":1500000}]}""");
         stubForecast();
 
-        ChatResponse r = chatService.handle("Lisboa");
+        ChatResponse r = chatService.handle("Recife");
 
         assertEquals(ChatResponseType.WEATHER, r.type());
-        assertEquals("Lisboa", r.weather().location().city());
+        assertEquals("Recife", r.weather().location().city());
         assertEquals(22, r.weather().current().temperature());
         assertEquals("Parcialmente nublado", r.weather().current().description());
         assertEquals("06:52", r.weather().current().sunrise());
@@ -85,6 +85,10 @@ class WeatherBotIntegrationTest {
         assertEquals("Sexta-feira", r.weather().daily().get(0).dayOfWeek());
         assertEquals("Sábado", r.weather().daily().get(1).dayOfWeek());
         assertTrue(r.message().contains("Temperatura: 22°C"));
+
+        // a consulta ao geocoding deve pedir apenas cidades do Brasil
+        wireMock.verify(getRequestedFor(urlPathEqualTo("/v1/search"))
+                .withQueryParam("countryCode", equalTo("BR")));
     }
 
     @Test
@@ -95,14 +99,14 @@ class WeatherBotIntegrationTest {
                   "country_code":"BR","country":"Brasil","admin1":"Rio Grande do Norte",
                   "timezone":"America/Fortaleza","population":40000},
                  {"id":2,"name":"Santa Cruz","latitude":-17.7,"longitude":-63.1,
-                  "country_code":"BO","country":"Bolívia","admin1":"Santa Cruz",
-                  "timezone":"America/La_Paz","population":35000}]}""");
+                  "country_code":"BR","country":"Brasil","admin1":"Paraíba",
+                  "timezone":"America/Fortaleza","population":35000}]}""");
 
         ChatResponse r = chatService.handle("Santa Cruz");
 
         assertEquals(ChatResponseType.DISAMBIGUATION, r.type());
-        assertTrue(r.message().contains("Brasil"));
-        assertTrue(r.message().contains("Bolívia"));
+        assertTrue(r.message().contains("Rio Grande do Norte"));
+        assertTrue(r.message().contains("Paraíba"));
     }
 
     @Test
@@ -116,16 +120,30 @@ class WeatherBotIntegrationTest {
 
     @Test
     void deveLancarExcecaoQuandoForecastEstaIndisponivel() {
+        stubGeocoding("Recife", """
+                {"results":[{"id":1,"name":"Recife","latitude":-8.05,"longitude":-34.88,
+                 "country_code":"BR","country":"Brasil","admin1":"Pernambuco",
+                 "timezone":"America/Recife","population":1500000}]}""");
+        wireMock.stubFor(get(urlPathEqualTo("/v1/forecast"))
+                .willReturn(aResponse().withStatus(500)));
+
+        assertThrows(WeatherApiUnavailableException.class, () -> chatService.handle("Recife"));
+
+        wireMock.verify(3, getRequestedFor(urlPathEqualTo("/v1/forecast")));
+    }
+
+    @Test
+    void deveIgnorarCidadesForaDoBrasil() {
+        // mesmo que a API devolva uma cidade estrangeira, o bot não a aceita
         stubGeocoding("Lisboa", """
                 {"results":[{"id":1,"name":"Lisboa","latitude":38.71,"longitude":-9.13,
                  "country_code":"PT","country":"Portugal","admin1":"Lisboa",
                  "timezone":"Europe/Lisbon","population":500000}]}""");
-        wireMock.stubFor(get(urlPathEqualTo("/v1/forecast"))
-                .willReturn(aResponse().withStatus(500)));
 
-        assertThrows(WeatherApiUnavailableException.class, () -> chatService.handle("Lisboa"));
+        ChatResponse r = chatService.handle("Lisboa");
 
-        wireMock.verify(3, getRequestedFor(urlPathEqualTo("/v1/forecast")));
+        assertEquals(ChatResponseType.NOT_FOUND, r.type());
+        assertTrue(r.message().contains("Brasil"));
     }
 
     // ---------- stubs ----------

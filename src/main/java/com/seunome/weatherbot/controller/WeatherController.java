@@ -37,13 +37,13 @@ public class WeatherController {
     @ApiResponse(responseCode = "200", description = "Clima encontrado")
     @ApiResponse(responseCode = "400", description = "Parâmetro ausente ou inválido",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "404", description = "Cidade não encontrada",
+    @ApiResponse(responseCode = "404", description = "Cidade não encontrada no Brasil",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "503", description = "Open-Meteo indisponível",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @GetMapping("/weather")
     public WeatherResponse getWeather(
-            @Parameter(description = "Nome da cidade", example = "Lisboa")
+            @Parameter(description = "Nome da cidade", example = "Recife")
             @RequestParam
             @NotBlank
             @Size(min = 2, max = 100)

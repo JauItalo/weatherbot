@@ -3,7 +3,7 @@ const form = document.getElementById("chat-form");
 const input = document.getElementById("input");
 const sendBtn = document.getElementById("send");
 
-const SUGGESTIONS = ["Lisboa", "São Paulo", "Recife", "Tóquio", "Santa Cruz"];
+const SUGGESTIONS = ["Recife", "São Paulo", "Fortaleza", "Campinas, SP", "Santa Cruz"];
 
 /* ---------- helpers de DOM (nunca usamos innerHTML: nada digitado vira HTML) ---------- */
 function el(tag, className, text) {

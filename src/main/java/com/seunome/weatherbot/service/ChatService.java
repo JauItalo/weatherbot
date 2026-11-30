@@ -91,7 +91,7 @@ public class ChatService {
      * Escolhe a cidade sem pedir desambiguação quando possível:
      * - só um resultado: usa ele;
      * - a cidade de MAIOR população (não necessariamente a primeira da lista) é dominante
-     *   se tiver pelo menos 5x a população da segunda maior (ex.: "Lisboa", "Paris");
+     *   se tiver pelo menos 5x a população da segunda maior (ex.: "Recife", "São Paulo");
      * - caso contrário (ou sem dados de população): vazio, e o bot pede para o usuário escolher.
      */
     private Optional<GeocodingResult> pickCity(List<GeocodingResult> results) {
